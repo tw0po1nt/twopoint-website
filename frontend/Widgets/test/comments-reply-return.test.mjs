@@ -25,28 +25,31 @@ const comments = [
   { id: 'b', createdDate: '2026-10-02T09:30:00Z', commenter: 'Linus', content: '<p>b</p>\n', replyTo: null, writer: 'commenter' },
 ];
 
-globalThis.fetch = async () =>
-  new Response(JSON.stringify({ success: true, message: null, data: comments }), {
+const calls = [];
+globalThis.fetch = async (url, init) => {
+  calls.push({ url: String(url), init });
+  return new Response(JSON.stringify({ success: true, message: null, data: comments }), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
   });
+};
 
 await import(pathToFileURL(path.resolve('dist', manifest.entries.comments.file)).href);
 await new Promise((resolve) => setTimeout(resolve, 50));
 
 const mount = document.getElementById('good');
-const form = () => mount.querySelector('.comment-reply-form');
 
-test('the return of a reply opens the reply form of its thread with the text, and scrolls to it', () => {
+test('the return of a reply posts it, and the reply form is closed', () => {
   assert.equal(document.getElementById('comments').open, true, 'The panel is open');
-  assert.equal(form().id, 'reply-a');
-  assert.equal(form().querySelector('textarea[name="reply"]').value, 'Me too');
-  assert.deepEqual(scrolled, ['reply-a'], 'One scroll to the reply form');
+  const post = calls.filter((call) => call.init.method === 'POST');
+  assert.equal(post.length, 1, 'One post request');
+  assert.deepEqual(JSON.parse(post[0].init.body), { ValidationId: 'validation-2', Comment: 'Me too', ReplyTo: 'a' });
+  assert.equal(mount.querySelector('form.comment-reply-form'), null, 'The reply form is closed');
 });
 
-test('the reply form shows the verified line and tells the reader to post', () => {
-  assert.equal(form().querySelector('.comment-note + .comment-note').textContent, 'as Reader (reader@example.com) [change]');
-  assert.equal(form().querySelector('.comment-status').textContent, 'Email verified. Click [post reply] to post.');
+test('the thread of the reply says it waits for approval', () => {
+  const thread = mount.querySelector('#comment-a').closest('li');
+  assert.match(thread.textContent, /will appear here once it's approved/);
 });
 
 test('the page form stays empty, and the URL loses its query', () => {
