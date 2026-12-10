@@ -165,7 +165,6 @@ type Msg =
   | ReplyOpened of threadId: string
   | ReplyCanceled
   | IdentityChanged
-  /// The reader came back through the link in the email, so post the comment now.
   | AutoPost
 
 type Effect =

@@ -393,7 +393,6 @@ let view (props: Contract.CommentsProps) (section: HTMLElement) (returned: Comme
   let pageUrl = window.location.origin + window.location.pathname
   let init = Comments.init pageUrl (readValidations ()) returned link
   let model, dispatch = Mvu.run init Comments.update (perform props section)
-  // The reader came back through the link in the email, so post the comment now.
   if returned.IsSome then dispatch Comments.AutoPost
   let list = createMemo (fun () -> model().List)
   let expanded = createMemo (fun () -> model().Expanded)
