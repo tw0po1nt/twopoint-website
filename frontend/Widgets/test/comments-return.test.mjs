@@ -29,17 +29,19 @@ await new Promise((resolve) => setTimeout(resolve, 20));
 const mount = document.getElementById('good');
 const field = (name) => mount.querySelector(`[name="${name}"]`);
 
-test('the return from the validation email opens the panel and loads the comments', () => {
+test('the return from the validation email opens the panel, loads the comments, and posts the comment', () => {
   assert.equal(document.getElementById('panel').open, true, 'The panel is open');
-  assert.equal(calls.length, 1, 'One fetch');
+  const post = calls.filter((call) => call.init.method === 'POST');
+  assert.equal(post.length, 1, 'One post request');
+  assert.deepEqual(JSON.parse(post[0].init.body), { ValidationId: 'validation-2', Comment: 'Nice post', ReplyEmails: false });
   assert.equal(mount.querySelector('.comments-count').textContent, '0 comments. Be the first.');
 });
 
-test('the form gets the comment back, and the status tells the reader to post it', () => {
-  assert.equal(field('email').value, 'reader@example.com');
-  assert.equal(field('name').value, 'Reader');
-  assert.equal(field('comment').value, 'Nice post');
-  assert.match(mount.querySelector('.comment-status').textContent, /Email verified/);
+test('the form is cleared, and the status says the comment is posted', () => {
+  assert.equal(field('email').value, 'reader@example.com', 'The email keeps the address');
+  assert.equal(field('name').value, 'Reader', 'The name keeps the value');
+  assert.equal(field('comment').value, '', 'The comment is cleared');
+  assert.equal(mount.querySelector('.comment-status').textContent, "Thanks! Your comment is posted. It will appear here once it's approved.");
 });
 
 test('the widget stores the validation ID beside the others, and the URL loses its query', () => {
