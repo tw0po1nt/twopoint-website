@@ -182,7 +182,7 @@ test('a known email address posts the comment with its stored validation ID, and
   const posted = callsTo(listUrl).filter((call) => call.init.method === 'POST');
   assert.equal(posted.length, 2, 'A second post request');
   assert.deepEqual(JSON.parse(posted[1].init.body), { ValidationId: 'validation-1', Comment: 'Nice post & thanks', ReplyEmails: false });
-  assert.equal(status().textContent, "Thanks! Your comment will appear here once it's approved.");
+  assert.equal(status().textContent, "Thanks! Your comment is posted. It will appear here once it's approved.");
   assert.equal(field('email').value, 'known@example.com', 'The email input keeps the address for the next comment or reply');
   assert.equal(field('comment').value, '', 'The comment input is empty');
   assert.equal(mount.querySelectorAll('.comment').length, 2, 'The list stays');
@@ -315,7 +315,7 @@ test('[post comment] posts the comment from the preview tab', async () => {
 
   const posted = callsTo(listUrl).filter((call) => call.init.method === 'POST');
   assert.deepEqual(JSON.parse(posted.at(-1).init.body), { ValidationId: 'validation-1', Comment: 'Use `List.iter`', ReplyEmails: false });
-  assert.equal(status().textContent, "Thanks! Your comment will appear here once it's approved.");
+  assert.equal(status().textContent, "Thanks! Your comment is posted. It will appear here once it's approved.");
   assert.equal(tab('write').getAttribute('aria-selected'), 'true', 'The empty form shows the write tab');
   assert.equal(field('comment').value, '', 'The comment input is empty');
 });

@@ -127,9 +127,9 @@ let private statusText (model: Comments.Model) =
   | Comments.Failed reason -> reason
   | Comments.Validated -> "Email verified. Click [post comment] to post."
   | Comments.ValidationSent email ->
-    $"Check your inbox. We sent a verification link to {email}. Open it, then post your comment."
+    $"Check your inbox. We sent a verification link to {email}. Open it to post your comment."
   | Comments.Posted Approved -> "Comment posted."
-  | Comments.Posted AwaitsApproval -> "Thanks! Your comment will appear here once it's approved."
+  | Comments.Posted AwaitsApproval -> "Thanks! Your comment is posted. It will appear here once it's approved."
   | Comments.Editing
   | Comments.Validating
   | Comments.Posting -> ""
@@ -393,6 +393,8 @@ let view (props: Contract.CommentsProps) (section: HTMLElement) (returned: Comme
   let pageUrl = window.location.origin + window.location.pathname
   let init = Comments.init pageUrl (readValidations ()) returned link
   let model, dispatch = Mvu.run init Comments.update (perform props section)
+  // The reader came back through the link in the email, so post the comment now.
+  if returned.IsSome then dispatch Comments.AutoPost
   let list = createMemo (fun () -> model().List)
   let expanded = createMemo (fun () -> model().Expanded)
   let threads = createMemo (fun () -> Array.ofList (Comments.shownThreads (expanded ()) (list ())))

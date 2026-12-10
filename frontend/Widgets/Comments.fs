@@ -165,6 +165,8 @@ type Msg =
   | ReplyOpened of threadId: string
   | ReplyCanceled
   | IdentityChanged
+  /// The reader came back through the link in the email, so post the comment now.
+  | AutoPost
 
 type Effect =
   | Load
@@ -464,7 +466,7 @@ let replyStatusText (status: Status) =
   match status with
   | Failed reason -> reason
   | Validated -> "Email verified. Click [post reply] to post."
-  | ValidationSent email -> $"Check your inbox. We sent a verification link to {email}. Open it, then post your reply."
+  | ValidationSent email -> $"Check your inbox. We sent a verification link to {email}. Open it to post your reply."
   | Editing
   | Validating
   | Posting
@@ -667,6 +669,10 @@ let update (msg: Msg) (model: Model) : Model * Effect option =
   | EmailLeft -> { model with EmailTouched = model.EmailTouched || model.Email.Trim() <> "" }, None
   | Edited(form, change) -> edited form change model
   | Submitted form -> submitted form model
+  | AutoPost ->
+    match model.Reply with
+    | Some reply -> submitted (Form.Reply reply.Thread) model
+    | None -> submitted Form.Page model
   | ValidationAnswered(form, response) when response.Success -> withStatus form (ValidationSent(model.Email.Trim())) model
   | ValidationAnswered(form, response) -> withStatus form (refused form response.Message) model
   | PostAnswered(form, answer) when answer.Success -> postAnswered form answer model
